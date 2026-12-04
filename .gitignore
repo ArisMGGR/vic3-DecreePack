@@ -1,0 +1,22 @@
+# Windows / macOS system files
+Thumbs.db
+ehthumbs.db
+desktop.ini
+$RECYCLE.BIN/
+.DS_Store
+
+# Claude Code local (per-machine) settings
+.claude/settings.local.json
+
+# Game logs copied in for debugging (e.g. Victoria 3 error.log)
+*.log
+
+# Local code-audit reports (not part of the mod)
+tests/
+
+# Packaged builds, backups and temporary files
+*.zip
+*.7z
+*.rar
+*.bak
+*.tmp

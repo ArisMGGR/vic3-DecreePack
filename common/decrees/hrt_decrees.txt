@@ -1,0 +1,189 @@
+﻿# Homeland Removal Tool
+# Enact on a state to replace every homeland in its state region with the owner's primary cultures.
+# Homeland Removal: costs 100 authority; the change happens 10 years (120 monthly pulses) after enactment, with debuffs
+# while active and radicals + 10 years of turmoil afterwards (hrt_events.1).
+# Instant Homeland Removal: the change happens on the next monthly pulse, with no debuffs (hrt_events.2).
+# Timers: common/on_actions/hrt_on_actions.txt. Both decrees remove themselves after the change.
+
+hrt_decree_homeland_removal = {
+	texture = "gfx/interface/icons/decree/decree_promote_national_values.dds"
+
+	# No is_player check here: the game re-checks country_trigger weekly, so a player-only
+	# trigger would cancel the decree if the player switches to another country before it fires.
+	# AI use is blocked through ai_weight instead.
+
+	state_trigger = {
+		is_split_state = no
+		NOT = { has_decree = hrt_decree_homeland_removal_instant }
+		# Wrapped in a custom tooltip: the game's own has_homeland tooltip expects a
+		# state region and logs "TARGET_STATE_REGION" errors when given a state.
+		custom_tooltip = {
+			text = hrt_homeland_removal_available_tt
+			hrt_state_needs_homeland_change = yes
+		}
+	}
+
+	modifier = {
+		# Foreign pops may assimilate here even though it is still their homeland
+		state_allow_assimilation_in_homeland_bool = yes
+		# ...and even if none of our primary culture live here (matters for unincorporated states)
+		state_allow_assimilation_without_presence_bool = yes
+		state_tax_waste_add = 0.1
+		state_turmoil_effects_mult = 0.1
+		state_construction_mult = -0.1
+	}
+
+	cost = 100
+
+	# 0 = the AI never enacts it on its own.
+	# If the decree is already on the state (e.g. enacted by a player who then switched
+	# country), the AI values it highly so it keeps it until it fires.
+	ai_weight = {
+		value = 0
+		if = {
+			limit = { has_decree = hrt_decree_homeland_removal }
+			add = 1000
+		}
+	}
+}
+
+hrt_decree_homeland_removal_instant = {
+	texture = "gfx/interface/icons/decree/decree_promote_national_values.dds"
+
+	state_trigger = {
+		is_split_state = no
+		NOT = { has_decree = hrt_decree_homeland_removal }
+		custom_tooltip = {
+			text = hrt_homeland_removal_available_tt
+			hrt_state_needs_homeland_change = yes
+		}
+	}
+
+	cost = 0
+
+	# The AI never enacts it, but keeps it if the player switched country.
+	ai_weight = {
+		value = 0
+		if = {
+			limit = { has_decree = hrt_decree_homeland_removal_instant }
+			add = 1000
+		}
+	}
+}
+
+# Land Clearing
+# Every 12 months while active: +10 arable land in the state region.
+# At most 10 times per state for the whole game, then the decree ends.
+# Timer and counter: common/on_actions/hrt_on_actions.txt and hrt_events.10.
+
+hrt_decree_land_clearing = {
+	texture = "gfx/interface/icons/decree/decree_encourage_agricultural_industry.dds"
+
+	unlocking_technologies = {
+		improved_fertilizer
+	}
+
+	state_trigger = {
+		is_split_state = no
+		custom_tooltip = {
+			text = hrt_land_clearing_available_tt
+			OR = {
+				NOT = { has_variable = hrt_land_clearing_count }
+				var:hrt_land_clearing_count < 10
+			}
+		}
+	}
+
+	modifier = {
+		state_construction_mult = -0.5
+	}
+
+	cost = 100
+
+	# The AI never enacts it, but keeps it if the player switched country.
+	ai_weight = {
+		value = 0
+		if = {
+			limit = { has_decree = hrt_decree_land_clearing }
+			add = 1000
+		}
+	}
+}
+
+# Resource Expansion
+# Every 12 months while active: a popup to add +5 to one of the state region's discovered
+# capped resources (mines, logging, fishing, whaling, oil, rubber).
+# At most 5 times per resource per state; the decree ends once every resource is maxed.
+# Timer: common/on_actions/hrt_on_actions.txt, popup: hrt_events.30,
+# logic: hrt_scripted_triggers.txt and hrt_scripted_effects.txt.
+
+hrt_decree_resource_expansion = {
+	texture = "gfx/interface/icons/decree/decree_encourage_resource_industry.dds"
+
+	unlocking_technologies = {
+		mechanized_workshops
+	}
+
+	state_trigger = {
+		is_split_state = no
+		custom_tooltip = {
+			text = hrt_resource_expansion_available_tt
+			hrt_rx_any_can_expand = yes
+		}
+	}
+
+	modifier = {
+		state_construction_mult = -0.5
+	}
+
+	cost = 100
+
+	# The AI never enacts it, but keeps it if the player switched country.
+	ai_weight = {
+		value = 0
+		if = {
+			limit = { has_decree = hrt_decree_resource_expansion }
+			add = 1000
+		}
+	}
+}
+
+# Exile
+# Every 12 months while active: a popup to exile cultures at or below a chosen acceptance level.
+# Only allowed while the state has non-primary cultures below Full Acceptance.
+# Timer: common/on_actions/hrt_on_actions.txt, popup: hrt_events.20, logic: hrt_scripted_effects.txt.
+
+hrt_decree_exile = {
+	texture = "gfx/interface/icons/decree/decree_violent_suppression.dds"
+
+	unlocking_technologies = {
+		nationalism
+	}
+
+	state_trigger = {
+		is_incorporated = yes
+		is_split_state = no
+		custom_tooltip = {
+			text = hrt_exile_available_tt
+			any_scope_culture = {
+				hrt_is_exilable_culture = { LEVEL = acceptance_status_5 }
+			}
+		}
+	}
+
+	modifier = {
+		state_tax_waste_add = 0.25
+		state_turmoil_effects_mult = 0.25
+	}
+
+	cost = 100
+
+	# The AI never enacts it, but keeps it if the player switched country.
+	ai_weight = {
+		value = 0
+		if = {
+			limit = { has_decree = hrt_decree_exile }
+			add = 1000
+		}
+	}
+}

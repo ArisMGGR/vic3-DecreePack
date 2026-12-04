@@ -1,0 +1,409 @@
+﻿namespace = hrt_events
+
+# Homeland Removal: fired by hrt_on_monthly_pulse_state 10 years after enactment.
+# All changes happen in "immediate", so they apply as soon as the event fires.
+hrt_events.1 = {
+	type = state_event
+	placement = ROOT
+
+	title = hrt_events.1.t
+	desc = hrt_events.1.d
+	flavor = hrt_events.1.f
+
+	duration = 3
+
+	event_image = {
+		video = "africa_public_protest"
+	}
+
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	icon = "gfx/interface/icons/event_icons/event_protest.dds"
+
+	trigger = {
+		has_decree = hrt_decree_homeland_removal
+		exists = owner
+	}
+
+	immediate = {
+		save_scope_as = hrt_state
+
+		# 1. Collect every non-primary culture that has a homeland here.
+		hrt_collect_removed_homeland_cultures = yes
+
+		# 2. Radicalize pops of those cultures living in this state (once per culture).
+		every_scope_culture = {
+			limit = {
+				is_in_list = hrt_removed_cultures
+			}
+			save_temporary_scope_as = hrt_radical_culture
+			root = {
+				add_radicals_in_state = {
+					value = large_radicals
+					culture = scope:hrt_radical_culture
+				}
+			}
+		}
+
+		# 3. Remove their homelands and add the owner's primary cultures as homelands.
+		hrt_replace_homelands = yes
+
+		# 4. Ten years of turmoil.
+		add_modifier = {
+			name = hrt_homeland_removal_turmoil
+			years = 10
+			is_decaying = yes # starts at full strength and fades to zero over the 10 years
+		}
+
+		# 5. End the decree.
+		remove_decree = hrt_decree_homeland_removal
+	}
+
+	option = {
+		name = hrt_events.1.a
+		default_option = yes
+	}
+}
+
+# Instant Homeland Removal: fired by hrt_on_monthly_pulse_state on the next monthly pulse.
+# Same homeland change as hrt_events.1, without radicals or turmoil.
+hrt_events.2 = {
+	type = state_event
+	placement = ROOT
+
+	title = hrt_events.2.t
+	desc = hrt_events.2.d
+	flavor = hrt_events.2.f
+
+	duration = 3
+
+	event_image = {
+		video = "southamerica_aristocrats"
+	}
+
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	icon = "gfx/interface/icons/event_icons/event_map.dds"
+
+	trigger = {
+		has_decree = hrt_decree_homeland_removal_instant
+		exists = owner
+	}
+
+	immediate = {
+		save_scope_as = hrt_state
+		hrt_collect_removed_homeland_cultures = yes
+		hrt_replace_homelands = yes
+		remove_decree = hrt_decree_homeland_removal_instant
+	}
+
+	option = {
+		name = hrt_events.2.a
+		default_option = yes
+	}
+}
+
+# Land Clearing: fired every 12 months by hrt_land_clearing_monthly
+hrt_events.10 = {
+	type = state_event
+	placement = ROOT
+
+	title = hrt_events.10.t
+	desc = hrt_events.10.d
+	flavor = hrt_events.10.f
+
+	duration = 3
+
+	event_image = {
+		video = "africa_prosperous_farm"
+	}
+
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	icon = "gfx/interface/icons/event_icons/event_industry.dds"
+
+	trigger = {
+		has_decree = hrt_decree_land_clearing
+	}
+
+	immediate = {
+		save_scope_as = hrt_state
+		state_region = {
+			add_arable_land = 10
+		}
+		if = {
+			limit = { NOT = { has_variable = hrt_land_clearing_count } }
+			set_variable = { name = hrt_land_clearing_count value = 0 }
+		}
+		change_variable = { name = hrt_land_clearing_count add = 1 }
+		if = {
+			limit = { var:hrt_land_clearing_count >= 10 }
+			remove_decree = hrt_decree_land_clearing
+		}
+	}
+
+	option = {
+		name = hrt_events.10.a
+		default_option = yes
+	}
+}
+
+# Exile: fired every 12 months by hrt_exile_monthly
+hrt_events.20 = {
+	type = state_event
+	placement = ROOT
+
+	title = hrt_events.20.t
+	desc = hrt_events.20.d
+	flavor = hrt_events.20.f
+
+	duration = 3
+
+	event_image = {
+		video = "asia_poor_people_moving"
+	}
+
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	icon = "gfx/interface/icons/event_icons/event_skull.dds"
+
+	trigger = {
+		has_decree = hrt_decree_exile
+	}
+
+	immediate = {
+		save_scope_as = hrt_state
+	}
+
+	option = { # Violent Hostility only
+		name = hrt_events.20.a
+		default_option = yes
+		hrt_exile_effect = { LEVEL = acceptance_status_2 }
+	}
+	option = { # Cultural Erasure and below
+		name = hrt_events.20.b
+		hrt_exile_effect = { LEVEL = acceptance_status_3 }
+	}
+	option = { # Open Prejudice and below
+		name = hrt_events.20.c
+		hrt_exile_effect = { LEVEL = acceptance_status_4 }
+	}
+	option = { # Second-class Citizen and below
+		name = hrt_events.20.e
+		hrt_exile_effect = { LEVEL = acceptance_status_5 }
+	}
+	option = { # Stop
+		name = hrt_events.20.g
+	}
+}
+
+# Exile side event: riots in the state with the decree (random, via hrt_exile_side_events)
+hrt_events.21 = {
+	type = state_event
+	placement = ROOT
+
+	title = hrt_events.21.t
+	desc = hrt_events.21.d
+	flavor = hrt_events.21.f
+
+	duration = 3
+
+	event_image = {
+		video = "europenorthamerica_springtime_of_nations"
+	}
+
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	icon = "gfx/interface/icons/event_icons/event_protest.dds"
+
+	trigger = {
+		has_decree = hrt_decree_exile
+		NOR = {
+			has_modifier = decree_let_them_riot
+			has_modifier = decree_put_the_riot_down
+		}
+	}
+
+	immediate = {
+		save_scope_as = hrt_state
+	}
+
+	option = { # more loyalists, but radicalism rises among discriminated cultures
+		name = hrt_events.21.a
+		default_option = yes
+		add_modifier = {
+			name = decree_let_them_riot
+			days = long_modifier_time
+		}
+	}
+	option = { # higher mortality, fewer loyalists
+		name = hrt_events.21.b
+		add_modifier = {
+			name = decree_put_the_riot_down
+			days = long_modifier_time
+		}
+	}
+}
+
+# Exile side event: protests in a neighbouring state without the decree (random, via hrt_exile_side_events)
+hrt_events.22 = {
+	type = state_event
+	placement = ROOT
+
+	title = hrt_events.22.t
+	desc = hrt_events.22.d
+	flavor = hrt_events.22.f
+
+	duration = 3
+
+	event_image = {
+		video = "middleeast_police_breaking_door"
+	}
+
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	icon = "gfx/interface/icons/event_icons/event_protest.dds"
+
+	trigger = {
+		is_incorporated = yes
+		NOT = { has_decree = hrt_decree_exile }
+		any_neighbouring_state = { has_decree = hrt_decree_exile }
+		any_scope_culture = {
+			hrt_is_exilable_culture = { LEVEL = acceptance_status_5 }
+		}
+		NOR = {
+			has_modifier = decree_break_it_up
+			has_modifier = decree_let_them_protest
+		}
+	}
+
+	immediate = {
+		save_scope_as = hrt_state
+		random_scope_culture = {
+			limit = {
+				hrt_is_exilable_culture = { LEVEL = acceptance_status_5 }
+			}
+			save_scope_as = hrt_protest_culture
+		}
+	}
+
+	option = { # disperse: more radicalism, armed forces approve
+		name = hrt_events.22.a
+		default_option = yes
+		add_modifier = {
+			name = decree_break_it_up
+			days = long_modifier_time
+		}
+		owner = {
+			add_modifier = {
+				name = decree_protests_dispersed
+				days = long_modifier_time
+			}
+		}
+	}
+	option = { # let them protest: some radicalism, armed forces disapprove
+		name = hrt_events.22.b
+		add_modifier = {
+			name = decree_let_them_protest
+			days = long_modifier_time
+		}
+		owner = {
+			add_modifier = {
+				name = decree_protests_handled
+				days = long_modifier_time
+			}
+		}
+	}
+}
+
+# Resource Expansion: fired every 12 months by hrt_resource_expansion_monthly.
+# One option per resource-capped building; an option only shows while the state region
+# has discovered deposits of it and it has been picked fewer than 5 times here.
+# The last option ("Not this year") is the default: it skips the year without using a pick.
+hrt_events.30 = {
+	type = state_event
+	placement = ROOT
+
+	title = hrt_events.30.t
+	desc = hrt_events.30.d
+	flavor = hrt_events.30.f
+
+	duration = 3
+
+	event_image = {
+		video = "southamerica_factory_opening"
+	}
+
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	icon = "gfx/interface/icons/event_icons/event_industry.dds"
+
+	trigger = {
+		has_decree = hrt_decree_resource_expansion
+		hrt_rx_any_can_expand = yes
+	}
+
+	immediate = {
+		save_scope_as = hrt_state
+	}
+
+	option = {
+		name = hrt_events.30.logging
+		trigger = { hrt_rx_can_expand = { BUILDING = building_logging_camp } }
+		hrt_rx_expand_effect = { BUILDING = building_logging_camp }
+	}
+	option = {
+		name = hrt_events.30.fishing
+		trigger = { hrt_rx_can_expand = { BUILDING = building_fishing_wharf } }
+		hrt_rx_expand_effect = { BUILDING = building_fishing_wharf }
+	}
+	option = {
+		name = hrt_events.30.whaling
+		trigger = { hrt_rx_can_expand = { BUILDING = building_whaling_station } }
+		hrt_rx_expand_effect = { BUILDING = building_whaling_station }
+	}
+	option = {
+		name = hrt_events.30.coal
+		trigger = { hrt_rx_can_expand = { BUILDING = building_coal_mine } }
+		hrt_rx_expand_effect = { BUILDING = building_coal_mine }
+	}
+	option = {
+		name = hrt_events.30.iron
+		trigger = { hrt_rx_can_expand = { BUILDING = building_iron_mine } }
+		hrt_rx_expand_effect = { BUILDING = building_iron_mine }
+	}
+	option = {
+		name = hrt_events.30.lead
+		trigger = { hrt_rx_can_expand = { BUILDING = building_lead_mine } }
+		hrt_rx_expand_effect = { BUILDING = building_lead_mine }
+	}
+	option = {
+		name = hrt_events.30.sulfur
+		trigger = { hrt_rx_can_expand = { BUILDING = building_sulfur_mine } }
+		hrt_rx_expand_effect = { BUILDING = building_sulfur_mine }
+	}
+	option = {
+		name = hrt_events.30.copper
+		trigger = { hrt_rx_can_expand = { BUILDING = building_copper_mine } }
+		hrt_rx_expand_effect = { BUILDING = building_copper_mine }
+	}
+	option = {
+		name = hrt_events.30.gold
+		trigger = { hrt_rx_can_expand = { BUILDING = building_gold_mine } }
+		hrt_rx_expand_effect = { BUILDING = building_gold_mine }
+	}
+	option = {
+		name = hrt_events.30.oil
+		trigger = { hrt_rx_can_expand = { BUILDING = building_oil_rig } }
+		hrt_rx_expand_effect = { BUILDING = building_oil_rig }
+	}
+	option = {
+		name = hrt_events.30.rubber
+		trigger = { hrt_rx_can_expand = { BUILDING = building_rubber_plantation } }
+		hrt_rx_expand_effect = { BUILDING = building_rubber_plantation }
+	}
+	option = { # Skip this year
+		name = hrt_events.30.skip
+		default_option = yes
+	}
+}

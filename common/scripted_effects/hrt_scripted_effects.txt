@@ -1,0 +1,290 @@
+﻿# Homeland Removal Tool - scripted effects
+
+# Exile every culture in the state whose base acceptance is below $LEVEL$.
+# Scope and root: state. Used by the options of hrt_events.20.
+# Share moved per culture depends on how many times this state has exiled before
+# (var hrt_exile_count, kept for the whole game):
+#   1st use 10%, 2nd-3rd 25%, 4th-5th 50%, 6th and later 100%.
+hrt_exile_effect = {
+	if = {
+		limit = {
+			any_scope_culture = {
+				hrt_is_exilable_culture = { LEVEL = $LEVEL$ }
+			}
+		}
+
+		# Tooltip: share that will be exiled
+		if = {
+			limit = { NOT = { has_variable = hrt_exile_count } }
+			custom_tooltip = hrt_exile_share_10_tt
+		}
+		else_if = {
+			limit = { var:hrt_exile_count < 3 }
+			custom_tooltip = hrt_exile_share_25_tt
+		}
+		else_if = {
+			limit = { var:hrt_exile_count < 5 }
+			custom_tooltip = hrt_exile_share_50_tt
+		}
+		else = {
+			custom_tooltip = hrt_exile_share_100_tt
+		}
+
+		# Cost of the expulsion
+		owner = {
+			add_modifier = {
+				name = hrt_exile_expenses
+				multiplier = money_amount_multiplier_large
+				months = 11
+			}
+		}
+
+		every_scope_culture = {
+			limit = {
+				hrt_is_exilable_culture = { LEVEL = $LEVEL$ }
+			}
+			save_temporary_scope_as = hrt_exile_culture
+
+			root = {
+				add_acceptance = {
+					target = scope:hrt_exile_culture
+					value = -5
+				}
+			}
+
+			hidden_effect = {
+				root = {
+					hrt_find_exile_destination = yes
+					if = {
+						limit = { exists = scope:hrt_exile_state }
+						hrt_move_exiled_pops = yes
+					}
+				}
+			}
+		}
+
+		# Count this use
+		hidden_effect = {
+			if = {
+				limit = { NOT = { has_variable = hrt_exile_count } }
+				set_variable = { name = hrt_exile_count value = 0 }
+			}
+			change_variable = { name = hrt_exile_count add = 1 }
+		}
+	}
+	else = {
+		custom_tooltip = hrt_exile_nobody_tt
+	}
+}
+
+# Scope and root: state. Needs scope:hrt_exile_culture.
+# Saves scope:hrt_exile_state, picking the first option that exists:
+#  1. a homeland state of the culture, in another country where the culture is primary
+#  2. a homeland state of the culture, in any other country
+#  3. a state in another country that has pops of the culture
+#  4. a random state of a neighbouring country
+#  5. a random state of any other country
+hrt_find_exile_destination = {
+	if = {
+		limit = {
+			any_country = {
+				NOT = { this = root.owner }
+				any_primary_culture = { this = scope:hrt_exile_culture }
+				any_scope_state = {
+					state_region = { is_homeland = scope:hrt_exile_culture }
+				}
+			}
+		}
+		random_country = {
+			limit = {
+				NOT = { this = root.owner }
+				any_primary_culture = { this = scope:hrt_exile_culture }
+				any_scope_state = {
+					state_region = { is_homeland = scope:hrt_exile_culture }
+				}
+			}
+			random_scope_state = {
+				limit = {
+					state_region = { is_homeland = scope:hrt_exile_culture }
+				}
+				save_temporary_scope_as = hrt_exile_state
+			}
+		}
+	}
+	else_if = {
+		limit = {
+			any_country = {
+				NOT = { this = root.owner }
+				any_scope_state = {
+					state_region = { is_homeland = scope:hrt_exile_culture }
+				}
+			}
+		}
+		random_country = {
+			limit = {
+				NOT = { this = root.owner }
+				any_scope_state = {
+					state_region = { is_homeland = scope:hrt_exile_culture }
+				}
+			}
+			random_scope_state = {
+				limit = {
+					state_region = { is_homeland = scope:hrt_exile_culture }
+				}
+				save_temporary_scope_as = hrt_exile_state
+			}
+		}
+	}
+	else_if = {
+		limit = {
+			any_country = {
+				NOT = { this = root.owner }
+				any_scope_state = {
+					any_scope_culture = { this = scope:hrt_exile_culture }
+				}
+			}
+		}
+		random_country = {
+			limit = {
+				NOT = { this = root.owner }
+				any_scope_state = {
+					any_scope_culture = { this = scope:hrt_exile_culture }
+				}
+			}
+			random_scope_state = {
+				limit = {
+					any_scope_culture = { this = scope:hrt_exile_culture }
+				}
+				save_temporary_scope_as = hrt_exile_state
+			}
+		}
+	}
+	else_if = {
+		limit = {
+			any_country = {
+				NOT = { this = root.owner }
+				is_adjacent_to_country = root.owner
+				any_scope_state = { always = yes }
+			}
+		}
+		random_country = {
+			limit = {
+				NOT = { this = root.owner }
+				is_adjacent_to_country = root.owner
+				any_scope_state = { always = yes }
+			}
+			random_scope_state = {
+				save_temporary_scope_as = hrt_exile_state
+			}
+		}
+	}
+	else = {
+		random_country = {
+			limit = {
+				NOT = { this = root.owner }
+				any_scope_state = { always = yes }
+			}
+			random_scope_state = {
+				save_temporary_scope_as = hrt_exile_state
+			}
+		}
+	}
+}
+
+# Scope and root: state. Needs scope:hrt_exile_culture and scope:hrt_exile_state.
+hrt_move_exiled_pops = {
+	if = {
+		limit = { NOT = { has_variable = hrt_exile_count } }
+		every_scope_pop = {
+			limit = { culture = scope:hrt_exile_culture }
+			move_partial_pop = { state = scope:hrt_exile_state population_ratio = 0.1 }
+		}
+	}
+	else_if = {
+		limit = { var:hrt_exile_count < 3 }
+		every_scope_pop = {
+			limit = { culture = scope:hrt_exile_culture }
+			move_partial_pop = { state = scope:hrt_exile_state population_ratio = 0.25 }
+		}
+	}
+	else_if = {
+		limit = { var:hrt_exile_count < 5 }
+		every_scope_pop = {
+			limit = { culture = scope:hrt_exile_culture }
+			move_partial_pop = { state = scope:hrt_exile_state population_ratio = 0.5 }
+		}
+	}
+	else = {
+		# Full expulsion: 1% stays behind as the owner's primary culture, the rest leave
+		owner = {
+			random_primary_culture = {
+				save_temporary_scope_as = hrt_exile_primary_culture
+			}
+		}
+		every_scope_pop = {
+			limit = { culture = scope:hrt_exile_culture }
+			change_pop_culture = { target = scope:hrt_exile_primary_culture value = 0.01 }
+		}
+		every_scope_pop = {
+			limit = { culture = scope:hrt_exile_culture }
+			move_pop = scope:hrt_exile_state
+		}
+	}
+}
+
+# Scope and root: state.
+# Adds every non-primary culture with a homeland in this state's region to the
+# temporary list hrt_removed_cultures. Looping through every country's cultures
+# also reaches cultures that have no pops in this state.
+hrt_collect_removed_homeland_cultures = {
+	every_country = {
+		every_scope_culture = {
+			limit = {
+				has_homeland = root
+				NOT = { is_primary_culture_of = root.owner }
+			}
+			add_to_temporary_list = hrt_removed_cultures
+		}
+	}
+}
+
+# Scope and root: state. Run hrt_collect_removed_homeland_cultures first.
+# Removes the homelands of the listed cultures and adds every primary culture
+# of the owner as a homeland of this state's region.
+hrt_replace_homelands = {
+	every_in_list = {
+		list = hrt_removed_cultures
+		root.state_region = {
+			remove_homeland = prev
+		}
+	}
+	owner = {
+		every_primary_culture = {
+			root.state_region = {
+				add_homeland = prev
+			}
+		}
+	}
+}
+
+# Scope: state. Used by the options of hrt_events.30.
+# Adds +5 to the state region's $BUILDING$ cap, counts the use in this state
+# (var hrt_rx_<building>_count, max 5, kept for the whole game), and ends the
+# decree once no resource in the state can be expanded any more.
+hrt_rx_expand_effect = {
+	state_region = {
+		change_resource_potential = {
+			type = $BUILDING$
+			amount = 5
+		}
+	}
+	if = {
+		limit = { NOT = { has_variable = hrt_rx_$BUILDING$_count } }
+		set_variable = { name = hrt_rx_$BUILDING$_count value = 0 }
+	}
+	change_variable = { name = hrt_rx_$BUILDING$_count add = 1 }
+	if = {
+		limit = { hrt_rx_any_can_expand = no }
+		remove_decree = hrt_decree_resource_expansion
+	}
+}

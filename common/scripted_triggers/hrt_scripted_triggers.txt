@@ -1,0 +1,71 @@
+﻿# Homeland Removal Tool - scripted triggers
+# Scope: state (root must be the same state)
+
+# True when the state's region has a homeland of a culture that is not one of the
+# owner's primary cultures, or when one of the owner's primary cultures lacks a homeland there.
+hrt_state_needs_homeland_change = {
+	exists = owner
+	OR = {
+		# Cheap check: a primary culture of the owner is missing a homeland here
+		owner = {
+			any_primary_culture = {
+				NOT = { has_homeland = root }
+			}
+		}
+		# Cheap check: a culture with pops in this state has a homeland here
+		any_scope_culture = {
+			has_homeland = root
+			NOT = { is_primary_culture_of = root.owner }
+		}
+		# Full check: any culture with pops anywhere in the world has a homeland here
+		# (catches homelands of cultures that have no pops in this state)
+		any_country = {
+			any_scope_culture = {
+				has_homeland = root
+				NOT = { is_primary_culture_of = root.owner }
+			}
+		}
+	}
+}
+
+# Scope: culture. Root: state.
+# True when the culture is not a primary culture of the state's owner and its base
+# acceptance in the owner's country is below $LEVEL$ (an acceptance_status_X value).
+hrt_is_exilable_culture = {
+	NOT = { is_primary_culture_of = root.owner }
+	root.owner = {
+		cultural_acceptance_base = {
+			target = prev
+			value < $LEVEL$
+		}
+	}
+}
+
+# Scope: state.
+# True when the state region has discovered deposits of $BUILDING$ (a resource-capped
+# building type) and Resource Expansion has picked it fewer than 5 times in this state.
+hrt_rx_can_expand = {
+	"num_potential_resources(bt:$BUILDING$)" > 0
+	OR = {
+		NOT = { has_variable = hrt_rx_$BUILDING$_count }
+		var:hrt_rx_$BUILDING$_count < 5
+	}
+}
+
+# Scope: state.
+# True when at least one resource in the state can still be expanded by Resource Expansion.
+hrt_rx_any_can_expand = {
+	OR = {
+		hrt_rx_can_expand = { BUILDING = building_logging_camp }
+		hrt_rx_can_expand = { BUILDING = building_fishing_wharf }
+		hrt_rx_can_expand = { BUILDING = building_whaling_station }
+		hrt_rx_can_expand = { BUILDING = building_coal_mine }
+		hrt_rx_can_expand = { BUILDING = building_iron_mine }
+		hrt_rx_can_expand = { BUILDING = building_lead_mine }
+		hrt_rx_can_expand = { BUILDING = building_sulfur_mine }
+		hrt_rx_can_expand = { BUILDING = building_copper_mine }
+		hrt_rx_can_expand = { BUILDING = building_gold_mine }
+		hrt_rx_can_expand = { BUILDING = building_oil_rig }
+		hrt_rx_can_expand = { BUILDING = building_rubber_plantation }
+	}
+}

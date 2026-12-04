@@ -1,0 +1,151 @@
+﻿# Homeland Removal Tool - hook into the vanilla monthly state pulse without overriding it
+
+on_monthly_pulse_state = {
+	on_actions = {
+		hrt_on_monthly_pulse_state
+		hrt_land_clearing_monthly
+		hrt_resource_expansion_monthly
+		hrt_exile_monthly
+		hrt_exile_side_events
+	}
+}
+
+# Homeland Removal: count months while active, fire after 120 months (10 years).
+# If the decree was removed, the month counter is cleared.
+# Instant Homeland Removal: fires on the next monthly pulse after enactment.
+hrt_on_monthly_pulse_state = {
+	trigger = {
+		OR = {
+			has_decree = hrt_decree_homeland_removal
+			has_decree = hrt_decree_homeland_removal_instant
+			has_variable = hrt_homeland_removal_months
+		}
+	}
+	effect = {
+		if = {
+			limit = { has_decree = hrt_decree_homeland_removal_instant }
+			trigger_event = { id = hrt_events.2 }
+		}
+		if = {
+			limit = { has_decree = hrt_decree_homeland_removal }
+			if = {
+				limit = { NOT = { has_variable = hrt_homeland_removal_months } }
+				set_variable = { name = hrt_homeland_removal_months value = 0 }
+			}
+			change_variable = { name = hrt_homeland_removal_months add = 1 }
+			if = {
+				limit = { var:hrt_homeland_removal_months >= 120 }
+				remove_variable = hrt_homeland_removal_months
+				trigger_event = { id = hrt_events.1 }
+			}
+		}
+		else_if = {
+			limit = { has_variable = hrt_homeland_removal_months }
+			remove_variable = hrt_homeland_removal_months
+		}
+	}
+}
+
+# Land Clearing: count months while active, fire every 12 months.
+# If the decree was removed, the month counter is cleared (the 10-use counter is kept).
+hrt_land_clearing_monthly = {
+	trigger = {
+		OR = {
+			has_decree = hrt_decree_land_clearing
+			has_variable = hrt_land_clearing_months
+		}
+	}
+	effect = {
+		if = {
+			limit = { has_decree = hrt_decree_land_clearing }
+			if = {
+				limit = { NOT = { has_variable = hrt_land_clearing_months } }
+				set_variable = { name = hrt_land_clearing_months value = 0 }
+			}
+			change_variable = { name = hrt_land_clearing_months add = 1 }
+			if = {
+				limit = { var:hrt_land_clearing_months >= 12 }
+				set_variable = { name = hrt_land_clearing_months value = 0 }
+				trigger_event = { id = hrt_events.10 }
+			}
+		}
+		else = {
+			remove_variable = hrt_land_clearing_months
+		}
+	}
+}
+
+# Resource Expansion: count months while active, fire the popup every 12 months.
+# If the decree was removed, the month counter is cleared (the per-resource counters are kept).
+hrt_resource_expansion_monthly = {
+	trigger = {
+		OR = {
+			has_decree = hrt_decree_resource_expansion
+			has_variable = hrt_resource_expansion_months
+		}
+	}
+	effect = {
+		if = {
+			limit = { has_decree = hrt_decree_resource_expansion }
+			if = {
+				limit = { NOT = { has_variable = hrt_resource_expansion_months } }
+				set_variable = { name = hrt_resource_expansion_months value = 0 }
+			}
+			change_variable = { name = hrt_resource_expansion_months add = 1 }
+			if = {
+				limit = { var:hrt_resource_expansion_months >= 12 }
+				set_variable = { name = hrt_resource_expansion_months value = 0 }
+				trigger_event = { id = hrt_events.30 }
+			}
+		}
+		else = {
+			remove_variable = hrt_resource_expansion_months
+		}
+	}
+}
+
+# Exile: count months while active, fire the popup every 12 months.
+# If the decree was removed, the month counter is cleared (the exile-use counter is kept).
+hrt_exile_monthly = {
+	trigger = {
+		OR = {
+			has_decree = hrt_decree_exile
+			has_variable = hrt_exile_months
+		}
+	}
+	effect = {
+		if = {
+			limit = { has_decree = hrt_decree_exile }
+			if = {
+				limit = { NOT = { has_variable = hrt_exile_months } }
+				set_variable = { name = hrt_exile_months value = 0 }
+			}
+			change_variable = { name = hrt_exile_months add = 1 }
+			if = {
+				limit = { var:hrt_exile_months >= 12 }
+				set_variable = { name = hrt_exile_months value = 0 }
+				trigger_event = { id = hrt_events.20 }
+			}
+		}
+		else = {
+			remove_variable = hrt_exile_months
+		}
+	}
+}
+
+# Exile side events, random: riots in the decree state (~1 in 35 per month)
+# and protests in neighbouring states without the decree (~1 in 35 per month).
+hrt_exile_side_events = {
+	trigger = {
+		is_incorporated = yes
+		OR = {
+			has_decree = hrt_decree_exile
+			any_neighbouring_state = { has_decree = hrt_decree_exile }
+		}
+	}
+	random_events = {
+		33 = 0
+		1 = hrt_events.21
+		1 = hrt_events.22
+	}
+}

@@ -1,0 +1,12 @@
+{
+  "name" : "Homeland Removal Tool",
+  "id" : "homeland_removal_tool",
+  "version" : "1.0.0",
+  "supported_game_version" : "1.15.*",
+  "short_description" : "A decree that replaces every homeland in a state with the owner's primary cultures. Works with modded cultures.",
+  "tags" : ["Gameplay", "Utilities"],
+  "relationships" : [],
+  "game_custom_data" : {
+    "multiplayer_synchronized" : true
+  }
+}

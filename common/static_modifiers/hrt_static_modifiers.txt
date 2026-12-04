@@ -1,0 +1,13 @@
+﻿# Homeland Removal Tool - applied to the state for 10 years after its homelands are replaced
+
+hrt_homeland_removal_turmoil = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_fist_negative.dds
+	state_radicals_from_political_movements_mult = 0.25
+	state_turmoil_effects_mult = 0.25
+}
+
+# Exile - cost of moving people out, applied to the country for 11 months (scaled by money_amount_multiplier_large)
+hrt_exile_expenses = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_negative.dds
+	country_expenses_add = 1
+}
