@@ -4,7 +4,7 @@
 # Scope and root: state. Used by the options of hrt_events.20.
 # Share moved per culture depends on how many times this state has exiled before
 # (var hrt_exile_count, kept for the whole game):
-#   1st use 10%, 2nd-3rd 25%, 4th-5th 50%, 6th and later 100%.
+#   1st use 10%, 2nd-3rd 25%, 4th-5th 50%, 6th and later 99% (the last 1% assimilates).
 hrt_exile_effect = {
 	if = {
 		limit = {

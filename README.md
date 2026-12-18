@@ -10,7 +10,7 @@ A Victoria 3 mod (game version 1.15.*) that adds state decrees for reshaping hom
 | Instant Homeland Removal | — | 0 | Same homeland change on the next monthly pulse, with no penalties. |
 | Land Clearing | Improved Fertilizer | 100 | +10 arable land every 12 months, at most 10 times per state. −50% construction while active. |
 | Resource Expansion | Mechanized Workshops | 100 | Every 12 months, pick one discovered capped resource (logging, fishing, whaling, coal, iron, lead, sulfur, copper, gold, oil, rubber) to gain +5; at most 5 times per resource per state. −50% construction while active. |
-| Exile | Nationalism | 100 | Incorporated states only. Every 12 months, exile cultures at or below a chosen acceptance level. Share moved per use: 10%, then 25%, 25%, 50%, 50%, then all. Costs money and can trigger riots in the state and protests in neighbouring states. |
+| Exile | Nationalism | 100 | Incorporated states only. Every 12 months, exile cultures at or below a chosen acceptance level. Share moved per use: 10%, then 25%, 25%, 50%, 50%, then 99% (the last 1% assimilates). While active: +25% tax waste, +25% turmoil effects. Costs money and can trigger riots in the state and protests in neighbouring states. |
 
 Every decree ends on its own when its work is done. The AI never enacts them, but keeps one a player enacted before switching country.
 

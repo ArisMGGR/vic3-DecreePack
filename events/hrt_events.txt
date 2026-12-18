@@ -236,7 +236,7 @@ hrt_events.21 = {
 			days = long_modifier_time
 		}
 	}
-	option = { # higher mortality, fewer loyalists
+	option = { # higher mortality, more radicals from political movements
 		name = hrt_events.21.b
 		add_modifier = {
 			name = decree_put_the_riot_down
