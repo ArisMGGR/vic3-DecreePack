@@ -24,7 +24,7 @@
  hrt_events.10.a: "Put it to the plough."
 
  hrt_decree_resource_expansion: "Resource Expansion"
- hrt_decree_resource_expansion_desc: "Survey and open up new deposits, forests and fishing grounds. Every 12 months, choose one of this state's discovered resources to gain #bold +5#! building levels, up to 5 times per resource (+25 each). The decree ends once every resource has been expanded 5 times."
+ hrt_decree_resource_expansion_desc: "Survey and open up new deposits, forests and fishing grounds. Every 12 months, choose one of this state's discovered resources to gain #bold +5#! building levels, up to 5 times per resource (+25 each). $building_gold_field$ are not included until they deplete into $building_gold_mine$. The decree ends once every included resource has been expanded 5 times."
  hrt_resource_expansion_available_tt: "This state has a discovered resource that has been expanded fewer than 5 times"
  hrt_events.30.t: "Resource Survey in [SCOPE.sState('hrt_state').GetName]"
  hrt_events.30.d: "A year of surveying in [SCOPE.sState('hrt_state').GetName] has turned up new prospects. The engineers await our decision on which to develop."

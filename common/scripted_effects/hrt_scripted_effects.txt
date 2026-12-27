@@ -1,6 +1,6 @@
 ﻿# Homeland Removal Tool - scripted effects
 
-# Exile every culture in the state whose base acceptance is below $LEVEL$.
+# Exile every culture in the state whose acceptance in the state is below $LEVEL$.
 # Scope and root: state. Used by the options of hrt_events.20.
 # Share moved per culture depends on how many times this state has exiled before
 # (var hrt_exile_count, kept for the whole game):
