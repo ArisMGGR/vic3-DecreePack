@@ -236,7 +236,7 @@ hrt_events.21 = {
 			days = long_modifier_time
 		}
 	}
-	option = { # higher mortality, fewer loyalists
+	option = { # higher mortality, more radicals from political movements
 		name = hrt_events.21.b
 		add_modifier = {
 			name = decree_put_the_riot_down
@@ -317,7 +317,7 @@ hrt_events.22 = {
 }
 
 # Resource Expansion: fired every 12 months by hrt_resource_expansion_monthly.
-# One option per resource-capped building; an option only shows while the state region
+# One option per resource-capped building except gold fields (temporary, they deplete into gold mines); an option only shows while the state region
 # has discovered deposits of it and it has been picked fewer than 5 times here.
 # The last option ("Not this year") is the default: it skips the year without using a pick.
 hrt_events.30 = {

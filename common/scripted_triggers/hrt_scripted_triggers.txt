@@ -29,12 +29,12 @@ hrt_state_needs_homeland_change = {
 }
 
 # Scope: culture. Root: state.
-# True when the culture is not a primary culture of the state's owner and its base
-# acceptance in the owner's country is below $LEVEL$ (an acceptance_status_X value).
+# True when the culture is not a primary culture of the state's owner and its acceptance
+# in the state (including homeland and local modifiers) is below $LEVEL$ (an acceptance_status_X value).
 hrt_is_exilable_culture = {
 	NOT = { is_primary_culture_of = root.owner }
-	root.owner = {
-		cultural_acceptance_base = {
+	root = {
+		state_cultural_acceptance = {
 			target = prev
 			value < $LEVEL$
 		}
